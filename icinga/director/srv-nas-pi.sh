@@ -43,6 +43,9 @@ obj command link '{"object_type":"object","methods_execute":"PluginCheck","comma
   "arguments":{"-i":{"value":"$link_iface$","required":true},"-s":{"value":"$link_speed$"},"-a":{"value":"$link_address$"},
   "-g":{"value":"$link_gateway$"},"-w":{"value":"$link_warn$"},"-c":{"value":"$link_crit$"}}}'
 
+obj command docker_containers '{"object_type":"object","methods_execute":"PluginCheck","command":"'$P'/check_docker",
+  "arguments":{"containers":{"value":"$docker_containers$","skip_key":true,"required":true}}}'
+
 ### Templates (named base-* because conf.d already defines generic-service)
 obj host linux-agent '{"object_type":"template","check_command":"hostalive",
   "has_agent":"y","master_should_connect":"y","accept_config":"y",
@@ -87,6 +90,15 @@ svc "smart backup-hdd" "$(J '{"imports":["base-agent-service"],"check_command":"
 svc "pi health" "$(J '{"imports":["base-agent-service"],"check_command":"pi_health","check_interval":"120"}')"
 svc "systemd units" "$(J '{"imports":["base-agent-service"],"check_command":"units",
   "vars":{"units_list":["openmediavault-engined","docker","smartmontools","zfs-zed","nginx","php8.4-fpm","ssh","nut-monitor","collectd","monit"]}}')"
+
+# Docker containers (check_docker: running, not unhealthy, not just restarted)
+ctr() { svc "docker $1" "$(J '{"imports":["base-agent-service"],"check_command":"docker_containers","check_interval":"120","retry_interval":"60",
+  "vars":{"docker_containers":'"$2"'}}')"; }
+ctr Nextcloud    '["nextcloud","nextcloud-db","nextcloud-redis"]'
+ctr Lyrion       '["lms"]'
+ctr NPM          '["nginx-proxy"]'
+ctr Tor          '["tor-relay"]'
+ctr Transmission '["transmission"]'
 
 # Web services, checked from srv-monitor against the LAN address (not the WAN hairpin)
 web() { svc "$1" "$(J '{"imports":["base-service"],"check_command":"http","vars":'"$2"'}')"; }
