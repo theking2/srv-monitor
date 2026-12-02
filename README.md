@@ -123,7 +123,7 @@ Remote hosts are managed in the Director only. Hand-written files in `conf.d` co
 | `base-service` | service template | 5 min interval, 1 min retry, 3 attempts (`generic-service` is taken by `conf.d/templates.conf`) |
 | `base-agent-service` | service template | `base-service`, runs on the agent |
 | `disk`, `load`, `memory`, `swap`, `procs`, `apt`, `ping`, `ssh` | apply rules | every host that imports `linux-agent` |
-| `zpool`, `smart_disk`, `pi_health`, `memavail`, `units` | check commands | plugins in `/usr/local/lib/nagios/plugins` on the agent |
+| `zpool`, `smart_disk`, `pi_health`, `memavail`, `units`, `link`, `docker_containers` | check commands | plugins in `/usr/local/lib/nagios/plugins` on the agent (`docker_containers` runs `check_docker`) |
 
 `/etc/icinga2/conf.d/services.conf`: the example rules `ping4`, `ping6` and `ssh` have `ignore where host.name != NodeName`, so they no longer clash with Director hosts.
 
