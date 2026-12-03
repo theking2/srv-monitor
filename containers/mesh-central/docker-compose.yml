@@ -1,0 +1,40 @@
+# MeshCentral behind Nginx Proxy Manager (TLS ends at NPM), data in the mongodb stack.
+# Only MONGO_URL comes from stack.env (Portainer env); everything else is here.
+services:
+  meshcentral:
+    image: ghcr.io/ylianst/meshcentral:latest
+    restart: always
+    environment:
+      DYNAMIC_CONFIG: "true"            # rewrite config.json from these values on every start
+      HOSTNAME: mesh.kingma.ch          # name agents connect to
+      PORT: "443"                       # plain HTTP inside (tlsOffload); agents are told 443
+      ALLOW_NEW_ACCOUNTS: "false"       # first account (site admin) is still allowed while no user exists
+      REGEN_SESSIONKEY: "false"
+      USE_MONGODB: "true"
+      MONGO_URL: ${MONGO_URL:?}         # mongodb://meshcentral:<pw>@mongo:27017/meshcentral
+      TLS_OFFLOAD: "192.168.111.11,192.168.0.11"   # NPM on srv-nas-pi (LAN, DMZ); trusted for X-Forwarded-*
+      REVERSE_PROXY: https://mesh.kingma.ch        # -> certUrl: agents pin the cert NPM serves
+      REVERSE_PROXY_TLS_PORT: "443"
+    extra_hosts:
+      - "mesh.kingma.ch:192.168.111.11" # fetch certUrl from NPM directly, not via public DNS
+    volumes:
+      - meshcentral-data:/opt/meshcentral/meshcentral-data
+      - meshcentral-files:/opt/meshcentral/meshcentral-files
+      - meshcentral-web:/opt/meshcentral/meshcentral-web
+      - meshcentral-backups:/opt/meshcentral/meshcentral-backups
+    networks:
+      - default
+      - mongodb
+    ports:
+      - "8083:443"                      # NPM proxy host forwards http://192.168.111.22:8083
+
+networks:
+  mongodb:
+    external: true
+    name: mongodb_default               # reach service "mongo" of the mongodb stack
+
+volumes:
+  meshcentral-data:
+  meshcentral-files:
+  meshcentral-web:
+  meshcentral-backups:
