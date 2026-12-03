@@ -57,6 +57,8 @@ The metrics are pinned in the NetworkManager profiles `eth0` and `eth1` (`nmcli 
 | 8000, 9443 | docker-proxy | all | Portainer (edge agent, UI over HTTPS) |
 | 2003 | docker-proxy | 127.0.0.1 | Graphite carbon (Icinga 2 GraphiteWriter) |
 | 8080 | docker-proxy | 127.0.0.1 | graphite-web (Icinga Web graphite module) |
+| 8082 | docker-proxy | all | mongo-express (`https://mongo.kingma` through NPM), see [containers](containers/README.md#meshcentral-and-mongodb) |
+| 8083 | docker-proxy | all | MeshCentral, plain HTTP (`https://mesh.kingma.ch` through NPM) |
 | 9000 | docker-proxy | all | step-ca (`https://ca.kingma:9000`) |
 
 ## Access
