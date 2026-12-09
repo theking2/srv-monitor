@@ -8,7 +8,9 @@ The CA runs on srv-monitor as a standalone container and listens on `https://ca.
 
 `--install` downloads the root certificate, verifies it against the fingerprint and installs it into the system trust store.
 
-    step ca bootstrap --ca-url=https://ca.kingma:9000 --install --fingerprint <FINGERPRINT>
+    step ca bootstrap --ca-url=https://ca.kingma:9000 --install --fingerprint c65eccc981a762143794dbdeafd99581b12fc1e9ad9757dd5e0d961bb11e60b1
+
+Root certificate: `kingma Root CA`, ECDSA P-256, self-signed, valid 2026-10-24 to 2036-10-21. The fingerprint is the SHA-256 of `/home/step/certs/root_ca.crt` in the container (`step certificate fingerprint`).
 
 Alternative without step-cli: copy the root certificate into the trust store by hand.
 
